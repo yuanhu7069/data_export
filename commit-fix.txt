@@ -1,0 +1,8 @@
+fix: resolve Tauri 2.x API compatibility issues
+
+- Update emit() usage for Tauri 2.x (remove target parameter)
+- Import Emitter trait correctly for window.emit()
+- Remove unused exports from commands/mod.rs
+- Use full module paths in invoke_handler (commands::common::)
+
+All code now compiles without errors or warnings.

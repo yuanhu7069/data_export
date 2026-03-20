@@ -7,8 +7,8 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
         .invoke_handler(tauri::generate_handler![
-            commands::hello_world,
-            commands::ping,
+            commands::common::hello_world,
+            commands::common::ping,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
