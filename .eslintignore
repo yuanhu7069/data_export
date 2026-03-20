@@ -1,0 +1,20 @@
+# dependencies
+node_modules
+
+# production
+dist
+build
+
+# logs
+logs
+*.log
+
+# editor
+.vscode
+.idea
+
+# os
+Thumbs.db
+
+# tauri
+src-tauri/target
