@@ -1,0 +1,247 @@
+   Compiling data_export v0.1.0 (D:\MyCode\data_export\src-tauri)
+error: expected one of `!`, `(`, `+`, `::`, or `<`, found `.`
+  --> src\fileio\excel.rs:42:92
+   |
+42 |             .map_err(|e: ExcelError::Io(std::io::Error::new(std::io::ErrorKind::NotFound, e.to_string())))?;
+   |                                                                                            ^ expected one of `!`, `(`, `+`, `::`, or `<`
+
+error[E0432]: unresolved import `rand`
+ --> src\crypto\crypto_service.rs:8:5
+  |
+8 | use rand::Rng;
+  |     ^^^^ use of unresolved module or unlinked crate `rand`
+  |
+  = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0407]: method `convert_jdbc_error` is not a member of trait `Connection`
+   --> src\database\hive\mod.rs:153:5
+    |
+153 | /     fn convert_jdbc_error(err: JdbcError) -> DatabaseError {
+154 | |         match err {
+155 | |             JdbcError::Connection(msg) => DatabaseError::ConnectionError(msg),
+156 | |             JdbcError::Query(msg) => DatabaseError::QueryError(msg),
+...   |
+160 | |     }
+    | |_____^ not a member of trait `Connection`
+
+warning: unused import: `open_workbook`
+ --> src\fileio\excel.rs:4:24
+  |
+4 | use calamine::{Reader, open_workbook, Xlsx, DataType};
+  |                        ^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+error[E0433]: failed to resolve: use of unresolved module or unlinked crate `rand`
+  --> src\crypto\crypto_service.rs:50:75
+   |
+50 |             .hash_password(password.as_bytes(), SaltString::generate(&mut rand::thread_rng()))
+   |                                                                           ^^^^ use of unresolved module or unlinked crate `rand`
+   |
+   = help: if you wanted to use a crate named `rand`, use `cargo add rand` to add it to your `Cargo.toml`
+
+error[E0277]: the trait bound `SaltString: Into<Salt<'_>>` is not satisfied
+  --> src\crypto\crypto_service.rs:50:49
+   |
+50 |             .hash_password(password.as_bytes(), SaltString::generate(&mut rand::thread_rng()))
+   |              -------------                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Into<Salt<'_>>` is not implemented for `SaltString`
+   |              |
+   |              required by a bound introduced by this call
+   |
+   = note: required for `SaltString` to implement `Into<Salt<'_>>`
+note: required by a bound in `hash_password`
+  --> C:\Users\a\.cargo\registry\src\mirrors.tuna.tsinghua.edu.cn-e791a3f93f26854f\password-hash-0.5.0\src\traits.rs:36:20
+   |
+33 |     fn hash_password<'a>(
+   |        ------------- required by a bound in this associated function
+...
+36 |         salt: impl Into<Salt<'a>>,
+   |                    ^^^^^^^^^^^^^^ required by this bound in `PasswordHasher::hash_password`
+help: consider borrowing here
+   |
+50 |             .hash_password(password.as_bytes(), &SaltString::generate(&mut rand::thread_rng()))
+   |                                                 +
+
+error[E0308]: mismatched types
+   --> src\logging\logger.rs:146:20
+    |
+146 |             if let Some((path, _)) = log_files.remove(0) {
+    |                    ^^^^^^^^^^^^^^^   ------------------- this expression has type `(PathBuf, chrono::DateTime<Utc>)`
+    |                    |
+    |                    expected `(PathBuf, DateTime<Utc>)`, found `Option<_>`
+    |
+    = note: expected tuple `(PathBuf, chrono::DateTime<Utc>)`
+                found enum `std::option::Option<_>`
+
+error[E0599]: no function or associated item named `convert_jdbc_error` found for struct `HiveDriver` in the current scope
+  --> src\database\hive\mod.rs:60:32
+   |
+12 | pub struct HiveDriver {
+   | --------------------- function or associated item `convert_jdbc_error` not found for this struct
+...
+60 |                 .map_err(Self::convert_jdbc_error)?;
+   |                                ^^^^^^^^^^^^^^^^^^ function or associated item not found in `HiveDriver`
+
+error[E0599]: no function or associated item named `convert_jdbc_error` found for struct `HiveConnection` in the current scope
+   --> src\database\hive\mod.rs:146:28
+    |
+87  | pub struct HiveConnection {
+    | ------------------------- function or associated item `convert_jdbc_error` not found for this struct
+...
+146 |             .map_err(Self::convert_jdbc_error)?;
+    |                            ^^^^^^^^^^^^^^^^^^ function or associated item not found in `HiveConnection`
+
+error[E0107]: method takes 2 generic arguments but 1 generic argument was supplied
+  --> src\database\mysql\mod.rs:47:25
+   |
+47 |                     row.get::<i64>(name.as_str())
+   |                         ^^^   --- supplied 1 generic argument
+   |                         |
+   |                         expected 2 generic arguments
+   |
+note: method defined here, with 2 generic parameters: `T`, `I`
+  --> C:\Users\a\.cargo\registry\src\mirrors.tuna.tsinghua.edu.cn-e791a3f93f26854f\mysql_common-0.32.4\src\row\mod.rs:98:12
+   |
+98 |     pub fn get<T, I>(&self, index: I) -> Option<T>
+   |            ^^^ -  -
+help: add missing generic argument
+   |
+47 |                     row.get::<i64, I>(name.as_str())
+   |                                  +++
+
+error[E0107]: method takes 2 generic arguments but 1 generic argument was supplied
+  --> src\database\mysql\mod.rs:53:25
+   |
+53 |                     row.get::<f64>(name.as_str())
+   |                         ^^^   --- supplied 1 generic argument
+   |                         |
+   |                         expected 2 generic arguments
+   |
+note: method defined here, with 2 generic parameters: `T`, `I`
+  --> C:\Users\a\.cargo\registry\src\mirrors.tuna.tsinghua.edu.cn-e791a3f93f26854f\mysql_common-0.32.4\src\row\mod.rs:98:12
+   |
+98 |     pub fn get<T, I>(&self, index: I) -> Option<T>
+   |            ^^^ -  -
+help: add missing generic argument
+   |
+53 |                     row.get::<f64, I>(name.as_str())
+   |                                  +++
+
+error[E0107]: method takes 2 generic arguments but 1 generic argument was supplied
+  --> src\database\mysql\mod.rs:58:25
+   |
+58 |                     row.get::<String>(name.as_str())
+   |                         ^^^   ------ supplied 1 generic argument
+   |                         |
+   |                         expected 2 generic arguments
+   |
+note: method defined here, with 2 generic parameters: `T`, `I`
+  --> C:\Users\a\.cargo\registry\src\mirrors.tuna.tsinghua.edu.cn-e791a3f93f26854f\mysql_common-0.32.4\src\row\mod.rs:98:12
+   |
+98 |     pub fn get<T, I>(&self, index: I) -> Option<T>
+   |            ^^^ -  -
+help: add missing generic argument
+   |
+58 |                     row.get::<String, I>(name.as_str())
+   |                                     +++
+
+error[E0308]: `?` operator has incompatible types
+   --> src\database\mysql\mod.rs:119:50
+    |
+119 |           let result: MySqlQueryResult<Vec<Row>> = self._conn.query(sql).await
+    |  __________________________________________________^
+120 | |             .map_err(|e| DatabaseError::QueryError(e.to_string()))?;
+    | |___________________________________________________________________^ expected `QueryResult<'_, '_, Vec<Row>>`, found `Vec<_>`
+    |
+    = note: `?` operator cannot convert from `Vec<_>` to `mysql_async::QueryResult<'_, '_, Vec<Row>>`
+    = note: expected struct `mysql_async::QueryResult<'_, '_, Vec<Row>>`
+               found struct `Vec<_>`
+note: return type inferred to be `mysql_async::QueryResult<'_, '_, Vec<Row>>` here
+   --> src\database\mysql\mod.rs:113:1
+    |
+113 | #[async_trait]
+    | ^^^^^^^^^^^^^^
+    = note: this error originates in the attribute macro `async_trait` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0599]: no method named `affected_rows` found for unit type `()` in the current scope
+   --> src\database\mysql\mod.rs:150:19
+    |
+150 |         Ok(result.affected_rows())
+    |                   ^^^^^^^^^^^^^ method not found in `()`
+
+error[E0277]: the `?` operator can only be used on `Result`s, not `Option`s, in a method that returns `Result`
+  --> src\fileio\excel.rs:76:62
+   |
+71 |     pub fn read_sheet(&mut self, sheet_name: &str) -> Result<Vec<Vec<Value>>, ExcelError> {
+   |     ------------------------------------------------------------------------------------- this function returns a `Result`
+...
+76 |         let range = self.workbook.worksheet_range(sheet_name)?;
+   |                                                              ^ use `.ok_or(...)?` to provide an error compatible with `Result<Vec<Vec<serde_json::Value>>, ExcelError>`
+
+error[E0599]: no method named `rows` found for enum `Result` in the current scope
+   --> src\fileio\excel.rs:80:26
+    |
+80  |         for row in range.rows() {
+    |                          ^^^^ method not found in `Result<Range<DataType>, XlsxError>`
+    |
+note: the method `rows` exists on the type `calamine::Range<DataType>`
+   --> C:\Users\a\.cargo\registry\src\mirrors.tuna.tsinghua.edu.cn-e791a3f93f26854f\calamine-0.22.1\src\lib.rs:583:5
+    |
+583 |     pub fn rows(&self) -> Rows<'_, T> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: use the `?` operator to extract the `calamine::Range<DataType>` value, propagating a `Result::Err` value to the caller
+    |
+80  |         for row in range?.rows() {
+    |                         +
+
+warning: unused import: `password_hash::PasswordHasher`
+ --> src\crypto\crypto_service.rs:5:5
+  |
+5 |     password_hash::PasswordHasher,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0596]: cannot borrow `__self._conn` as mutable, as it is behind a `&` reference
+   --> src\database\mysql\mod.rs:155:27
+    |
+155 |         let ping_result = self._conn.ping().await;
+    |                           ^^^^^^^^^^ `__self` is a `&` reference, so the data it refers to cannot be borrowed as mutable
+    |
+help: consider specifying this binding's type
+    |
+153 |     async fn is_connected(&self: &mut MySQLConnection) -> bool {
+    |                                ++++++++++++++++++++++
+
+error[E0382]: borrow of partially moved value: `name`
+   --> src\datasource\mod.rs:125:12
+    |
+95  |         if let Some(new_name) = name {
+    |                     -------- value partially moved here
+...
+125 |         if name.is_some() || config.is_some() {
+    |            ^^^^ value borrowed here after partial move
+    |
+    = note: partial move occurs because value has type `std::string::String`, which does not implement the `Copy` trait
+help: borrow this binding in the pattern to avoid moving the value
+    |
+95  |         if let Some(ref new_name) = name {
+    |                     +++
+
+error[E0382]: borrow of partially moved value: `config`
+   --> src\datasource\mod.rs:125:30
+    |
+99  |         if let Some(new_config) = config {
+    |                     ---------- value partially moved here
+...
+125 |         if name.is_some() || config.is_some() {
+    |                              ^^^^^^ value borrowed here after partial move
+    |
+    = note: partial move occurs because value has type `datasource::DataSourceConfig`, which does not implement the `Copy` trait
+help: borrow this binding in the pattern to avoid moving the value
+    |
+99  |         if let Some(ref new_config) = config {
+    |                     +++
+
+Some errors have detailed explanations: E0107, E0277, E0308, E0382, E0407, E0432, E0433, E0596, E0599.
+For more information about an error, try `rustc --explain E0107`.
+warning: `data_export` (bin "data_export") generated 2 warnings
+error: could not compile `data_export` (bin "data_export") due to 18 previous errors; 2 warnings emitted
