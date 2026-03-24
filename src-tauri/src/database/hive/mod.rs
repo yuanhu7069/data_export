@@ -8,9 +8,77 @@ use crate::errors::DatabaseError;
 use crate::jdbc::{JdbcBridge, jdbc_bridge::{JdbcConnection, JdbcResultSet}, JdbcError};
 use std::path::PathBuf;
 
-/// Hive driver implementation
-pub struct HiveDriver {
-    jdbc_bridge: Arc<JdbcBridge>,
+/// Get the lib directory path
+/// Tries multiple locations to find the lib directory
+fn get_lib_path() -> PathBuf {
+    // Try current exe directory and its ancestors
+    if let Ok(exe_path) = std::env::current_exe() {
+        tracing::debug!("Current exe path: {:?}", exe_path);
+        if let Some(exe_dir) = exe_path.parent() {
+            // Check exe_dir/lib
+            let lib_path = exe_dir.join("lib");
+            tracing::debug!("Checking: {:?}", lib_path);
+            if lib_path.exists() {
+                tracing::info!("Found lib directory at: {:?}", lib_path);
+                return lib_path;
+            }
+            
+            // Check exe_dir/../lib (for development: src-tauri/target/debug -> src-tauri/target)
+            if let Some(parent) = exe_dir.parent() {
+                let lib_path = parent.join("lib");
+                tracing::debug!("Checking: {:?}", lib_path);
+                if lib_path.exists() {
+                    tracing::info!("Found lib directory at: {:?}", lib_path);
+                    return lib_path;
+                }
+                
+                // Check exe_dir/../../lib (src-tauri/target -> src-tauri)
+                if let Some(grandparent) = parent.parent() {
+                    let lib_path = grandparent.join("lib");
+                    tracing::debug!("Checking: {:?}", lib_path);
+                    if lib_path.exists() {
+                        tracing::info!("Found lib directory at: {:?}", lib_path);
+                        return lib_path;
+                    }
+                    
+                    // Check exe_dir/../../../lib (src-tauri -> project root)
+                    if let Some(great_grandparent) = grandparent.parent() {
+                        let lib_path = great_grandparent.join("lib");
+                        tracing::debug!("Checking: {:?}", lib_path);
+                        if lib_path.exists() {
+                            tracing::info!("Found lib directory at: {:?}", lib_path);
+                            return lib_path;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    // Try current working directory
+    let lib_path = PathBuf::from("./lib");
+    tracing::debug!("Checking: {:?}", lib_path);
+    if lib_path.exists() {
+        tracing::info!("Found lib directory at: {:?}", lib_path);
+        return lib_path;
+    }
+    
+    // Try parent of current working directory
+    if let Ok(cwd) = std::env::current_dir() {
+        tracing::debug!("Current working directory: {:?}", cwd);
+        if let Some(parent) = cwd.parent() {
+            let lib_path = parent.join("lib");
+            tracing::debug!("Checking: {:?}", lib_path);
+            if lib_path.exists() {
+                tracing::info!("Found lib directory at: {:?}", lib_path);
+                return lib_path;
+            }
+        }
+    }
+    
+    // Fallback to default
+    tracing::warn!("Could not find lib directory, using fallback: ./lib");
+    PathBuf::from("./lib")
 }
 
 /// Convert JDBC error to DatabaseError
@@ -23,10 +91,15 @@ fn convert_jdbc_error(err: JdbcError) -> DatabaseError {
     }
 }
 
+/// Hive driver implementation
+pub struct HiveDriver {
+    jdbc_bridge: Arc<JdbcBridge>,
+}
+
 impl HiveDriver {
     /// Create a new Hive driver with default lib path
     pub fn new() -> Result<Self, DatabaseError> {
-        Self::with_lib_path(PathBuf::from("./lib"))
+        Self::with_lib_path(get_lib_path())
     }
 
     /// Create a new Hive driver with custom lib path

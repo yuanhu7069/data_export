@@ -71,29 +71,41 @@ impl Logger {
     
     /// Initialize the tracing subscriber
     pub fn init(&self) {
+        use tracing_subscriber::layer::SubscriberExt;
+        use tracing_subscriber::util::SubscriberInitExt;
+        
+        // Create file appender
         let file_appender = tracing_appender::rolling::daily(&self.log_dir, "data_export.log");
-        let (non_blocking, _guard) = tracing_appender::non_blocking(file_appender);
+        let (file_non_blocking, _guard) = tracing_appender::non_blocking(file_appender);
         
         // Parse log level from environment or use default
         let log_level = std::env::var("RUST_LOG")
             .unwrap_or_else(|_| self.log_level.clone());
         
-        // Build subscriber with proper filter setup
+        // Build filter
         let env_filter = tracing_subscriber::EnvFilter::try_from_default_env()
             .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new(&log_level));
         
-        let subscriber = tracing_subscriber::fmt()
-            .with_writer(non_blocking)
-            .with_max_level(tracing::Level::INFO)
+        // Create file layer
+        let file_layer = tracing_subscriber::fmt::layer()
+            .with_writer(file_non_blocking)
             .with_target(true)
-            .with_thread_ids(false)
             .with_file(true)
-            .with_line_number(true)
-            .with_env_filter(env_filter)
-            .finish();
+            .with_line_number(true);
         
-        tracing::subscriber::set_global_default(subscriber)
-            .expect("Failed to set global default subscriber");
+        // Create console layer for development
+        let console_layer = tracing_subscriber::fmt::layer()
+            .with_writer(std::io::stdout)
+            .with_target(true)
+            .with_file(false)
+            .with_line_number(false);
+        
+        // Combine layers and set global subscriber
+        tracing_subscriber::registry()
+            .with(env_filter)
+            .with(file_layer)
+            .with(console_layer)
+            .init();
     }
     
     /// Set the log level

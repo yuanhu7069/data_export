@@ -37,27 +37,47 @@ impl MySQLDriver {
         // Get columns as a slice
         let columns = row.columns_ref();
 
-        for column in columns {
+        for (idx, column) in columns.iter().enumerate() {
             let name = column.name_str().to_string();
-            let value = match column.column_type() {
+            
+            // Use get_opt to safely handle NULL values
+            let value: serde_json::Value = match column.column_type() {
                 ColumnType::MYSQL_TYPE_LONG |
                 ColumnType::MYSQL_TYPE_INT24 |
                 ColumnType::MYSQL_TYPE_SHORT |
                 ColumnType::MYSQL_TYPE_TINY => {
-                    row.get(name.as_str())
-                        .map(|v: i64| serde_json::json!(v))
-                        .unwrap_or(serde_json::Value::Null)
+                    match row.get_opt::<i64, _>(idx) {
+                        Some(Ok(v)) => serde_json::json!(v),
+                        Some(Err(_)) => serde_json::Value::Null,
+                        None => serde_json::Value::Null,
+                    }
                 }
                 ColumnType::MYSQL_TYPE_DOUBLE |
                 ColumnType::MYSQL_TYPE_FLOAT => {
-                    row.get(name.as_str())
-                        .map(|v: f64| serde_json::json!(v))
-                        .unwrap_or(serde_json::Value::Null)
+                    match row.get_opt::<f64, _>(idx) {
+                        Some(Ok(v)) => serde_json::json!(v),
+                        Some(Err(_)) => serde_json::Value::Null,
+                        None => serde_json::Value::Null,
+                    }
                 }
                 _ => {
-                    row.get(name.as_str())
-                        .map(|v: String| serde_json::json!(v))
-                        .unwrap_or(serde_json::Value::Null)
+                    // For string types, handle NULL properly
+                    match row.get_opt::<Option<String>, _>(idx) {
+                        Some(Ok(Some(v))) => serde_json::json!(v),
+                        Some(Ok(None)) => serde_json::Value::Null,
+                        Some(Err(_)) => {
+                            // Try as bytes if string conversion fails
+                            match row.get_opt::<Option<Vec<u8>>, _>(idx) {
+                                Some(Ok(Some(v))) => {
+                                    String::from_utf8(v)
+                                        .map(|s| serde_json::json!(s))
+                                        .unwrap_or(serde_json::Value::Null)
+                                }
+                                _ => serde_json::Value::Null,
+                            }
+                        }
+                        None => serde_json::Value::Null,
+                    }
                 }
             };
 

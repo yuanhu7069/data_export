@@ -17,12 +17,42 @@
 - Node.js 18+
 - Rust 1.70+
 - Windows 10+
+- **Java 8+** (Hive/Oracle 数据源需要)
+  - 需配置 `JAVA_HOME` 环境变量
+  - 下载地址: https://adoptium.net/ 或 https://www.oracle.com/java/
 
 ### 安装依赖
 
 ```bash
 npm install
 ```
+
+### 配置 JDBC 驱动（Hive/Oracle 数据源）
+
+如需使用 Hive 或 Oracle 数据源，请按以下步骤配置：
+
+1. **下载 JDBC 驱动**
+   - **Hive**: 下载 Hive JDBC 驱动（如 `hive-jdbc-*.jar`）
+   - **Oracle**: 下载 Oracle JDBC 驱动（如 `ojdbc8.jar`）
+
+2. **放置驱动文件**
+   - 在项目根目录创建 `lib/` 目录（如不存在）
+   - 将下载的 `.jar` 文件放入 `lib/` 目录
+
+3. **目录结构示例**
+   ```
+   data_export/
+   ├── lib/
+   │   ├── hive-jdbc-3.1.2.jar
+   │   ├── ojdbc8.jar
+   │   └── ... (其他依赖 jar)
+   ├── src/
+   └── src-tauri/
+   ```
+
+4. **验证配置**
+   - 确保已设置 `JAVA_HOME` 环境变量
+   - 运行应用后，在数据源配置中测试连接
 
 ### 开发模式
 

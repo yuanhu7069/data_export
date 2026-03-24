@@ -1,2 +1,1 @@
-// SqlInput components will be implemented in later phases
-export {};
+export { default as SqlEditor } from './SqlEditor';

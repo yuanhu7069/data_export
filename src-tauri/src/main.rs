@@ -160,6 +160,7 @@ fn main() {
     
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
+        .plugin(tauri_plugin_dialog::init())
         .manage(config_manager)
         .manage(logger)
         .manage(crypto_service)
@@ -184,6 +185,11 @@ fn main() {
             commands::list_data_sources,
             commands::test_connection,
             commands::set_default_data_source,
+            commands::execute_export_to_database,
+            commands::get_target_tables,
+            commands::execute_export_to_file,
+            commands::get_export_history,
+            commands::clear_export_history,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
